@@ -34,6 +34,49 @@ function mostrarToast(mensaje, tipo = "ok") {
   temporizadorToast = setTimeout(() => (toast.className = "toast"), 3000);
 }
 
+// ---------- Tema (claro / oscuro) ----------
+// El script en línea del <head> aplica el tema antes de pintar; aquí se gestiona el cambio.
+const CLAVE_TEMA = "tema";
+const consultaTemaOscuro = window.matchMedia("(prefers-color-scheme: dark)");
+
+function temaGuardado() {
+  try {
+    const tema = localStorage.getItem(CLAVE_TEMA);
+    return tema === "oscuro" || tema === "claro" ? tema : null;
+  } catch {
+    return null;
+  }
+}
+
+function temaActual() {
+  return document.documentElement.getAttribute("data-tema") === "oscuro" ? "oscuro" : "claro";
+}
+
+function aplicarTema(tema, guardar = false) {
+  document.documentElement.setAttribute("data-tema", tema);
+  if (guardar) {
+    try { localStorage.setItem(CLAVE_TEMA, tema); } catch { /* almacenamiento no disponible */ }
+  }
+  document.dispatchEvent(new CustomEvent("temacambiado", { detail: tema }));
+}
+
+// Por si la página no trae el script del <head>.
+if (!document.documentElement.hasAttribute("data-tema")) {
+  aplicarTema(temaGuardado() ?? (consultaTemaOscuro.matches ? "oscuro" : "claro"));
+}
+
+// Si el usuario nunca eligió, seguir los cambios del tema del sistema.
+consultaTemaOscuro.addEventListener("change", (ev) => {
+  if (!temaGuardado()) aplicarTema(ev.matches ? "oscuro" : "claro");
+});
+
+// Si se cambia el tema en otra pestaña (tienda o administración), reflejarlo aquí.
+window.addEventListener("storage", (ev) => {
+  if (ev.key === CLAVE_TEMA) {
+    aplicarTema(temaGuardado() ?? (consultaTemaOscuro.matches ? "oscuro" : "claro"));
+  }
+});
+
 // Menú lateral compartido: se activa con el botón #btnMenu de cada página.
 (function iniciarMenuLateral() {
   const boton = document.getElementById("btnMenu");
@@ -55,8 +98,23 @@ function mostrarToast(mensaje, tipo = "ok") {
         .map((e) => `<a href="${e.href}"${e.actual ? ' class="activo" aria-current="page"' : ""}>${escapar(e.texto)}</a>`)
         .join("")}
     </nav>
-    <div class="menu-opciones"></div>`;
+    <div class="menu-opciones">
+      <label class="interruptor">
+        <span>Modo oscuro</span>
+        <input type="checkbox" id="chkModoOscuro" role="switch">
+      </label>
+    </div>`;
   document.body.appendChild(menu);
+
+  const chkModoOscuro = menu.querySelector("#chkModoOscuro");
+  chkModoOscuro.checked = temaActual() === "oscuro";
+  chkModoOscuro.addEventListener("change", () => {
+    aplicarTema(chkModoOscuro.checked ? "oscuro" : "claro", true);
+  });
+  // Mantener el interruptor sincronizado si el tema cambia por otra vía.
+  document.addEventListener("temacambiado", (ev) => {
+    chkModoOscuro.checked = ev.detail === "oscuro";
+  });
 
   function abrirMenu(abrir) {
     // El panel empieza debajo de la barra superior para que el botón ☰ siga visible.
