@@ -1,0 +1,145 @@
+[
+  {
+    "id": 1,
+    "nombre": "Balatas delanteras cerámicas",
+    "categoria": "Frenos",
+    "marca": "Brembo",
+    "compatibilidad": "Nissan Versa 2012-2019",
+    "precio": 689,
+    "stock": 23,
+    "descripcion": "Juego de 4 balatas cerámicas de bajo ruido y bajo polvo.",
+    "imagen": "\uD83D\uDED1"
+  },
+  {
+    "id": 2,
+    "nombre": "Disco de freno ventilado",
+    "categoria": "Frenos",
+    "marca": "ACDelco",
+    "compatibilidad": "Chevrolet Aveo 2008-2017",
+    "precio": 845.5,
+    "stock": 11,
+    "descripcion": "Disco ventilado delantero, pieza individual.",
+    "imagen": "\uD83D\uDCBF"
+  },
+  {
+    "id": 3,
+    "nombre": "Filtro de aceite",
+    "categoria": "Filtros",
+    "marca": "Mann-Filter",
+    "compatibilidad": "VW Jetta A4 / Golf 2.0L",
+    "precio": 139.0,
+    "stock": 60,
+    "descripcion": "Filtro de aceite de alta eficiencia para motores 2.0L.",
+    "imagen": "\uD83D\uDEE2️"
+  },
+  {
+    "id": 4,
+    "nombre": "Filtro de aire de motor",
+    "categoria": "Filtros",
+    "marca": "Fram",
+    "compatibilidad": "Toyota Corolla 2014-2019",
+    "precio": 219.0,
+    "stock": 35,
+    "descripcion": "Filtro de aire de papel plisado, mayor flujo de aire.",
+    "imagen": "\uD83C\uDF2C️"
+  },
+  {
+    "id": 5,
+    "nombre": "Bujías de iridio (juego de 4)",
+    "categoria": "Encendido",
+    "marca": "NGK",
+    "compatibilidad": "Honda Civic 2012-2021",
+    "precio": 980.0,
+    "stock": 18,
+    "descripcion": "Bujías de iridio de larga duración, hasta 100,000 km.",
+    "imagen": "⚡"
+  },
+  {
+    "id": 6,
+    "nombre": "Bobina de encendido",
+    "categoria": "Encendido",
+    "marca": "Bosch",
+    "compatibilidad": "Ford Fiesta 1.6L 2011-2019",
+    "precio": 1150.0,
+    "stock": 7,
+    "descripcion": "Bobina de encendido tipo lápiz, garantía de 1 año.",
+    "imagen": "\uD83D\uDD0C"
+  },
+  {
+    "id": 7,
+    "nombre": "Amortiguador delantero",
+    "categoria": "Suspensión",
+    "marca": "Monroe",
+    "compatibilidad": "Nissan Tsuru 1992-2017",
+    "precio": 1299.0,
+    "stock": 10,
+    "descripcion": "Amortiguador de gas OESpectrum, pieza individual.",
+    "imagen": "\uD83D\uDD29"
+  },
+  {
+    "id": 8,
+    "nombre": "Batería 12V 600 CCA",
+    "categoria": "Eléctrico",
+    "marca": "LTH",
+    "compatibilidad": "Universal grupo 24",
+    "precio": 2450.0,
+    "stock": 9,
+    "descripcion": "Batería libre de mantenimiento, 600 amperes de arranque en frío.",
+    "imagen": "\uD83D\uDD0B"
+  },
+  {
+    "id": 9,
+    "nombre": "Aceite sintético 5W-30 (4 L)",
+    "categoria": "Lubricantes",
+    "marca": "Mobil 1",
+    "compatibilidad": "Universal",
+    "precio": 799.0,
+    "stock": 40,
+    "descripcion": "Aceite 100% sintético para motores a gasolina.",
+    "imagen": "\uD83E\uDDF4"
+  },
+  {
+    "id": 10,
+    "nombre": "Banda de distribución",
+    "categoria": "Motor",
+    "marca": "Gates",
+    "compatibilidad": "Chevrolet Chevy 1.4L/1.6L",
+    "precio": 549.0,
+    "stock": 15,
+    "descripcion": "Banda de tiempo reforzada con fibra de vidrio.",
+    "imagen": "⚙️"
+  },
+  {
+    "id": 11,
+    "nombre": "Bomba de agua",
+    "categoria": "Motor",
+    "marca": "Gates",
+    "compatibilidad": "VW Pointer / Gol 1.8L",
+    "precio": 875.0,
+    "stock": 0,
+    "descripcion": "Bomba de agua con empaque incluido.",
+    "imagen": "\uD83D\uDCA7"
+  },
+  {
+    "id": 12,
+    "nombre": "Faro delantero izquierdo",
+    "categoria": "Iluminación",
+    "marca": "Depo",
+    "compatibilidad": "Nissan Sentra 2013-2015",
+    "precio": 1890.0,
+    "stock": 4,
+    "descripcion": "Faro de reemplazo tipo original, sin foco.",
+    "imagen": "\uD83D\uDCA1"
+  },
+  {
+    "id": 13,
+    "nombre": "Balatas pa un pointer",
+    "categoria": "Frenos",
+    "marca": "Mambo",
+    "compatibilidad": "mucha?",
+    "precio": 50000,
+    "stock": 23,
+    "descripcion": "medio desubicado ese wey no? balatas pa un pointer",
+    "imagen": "\uD83E\uDD40"
+  }
+]

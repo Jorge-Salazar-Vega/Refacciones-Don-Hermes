@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "fecha": "2026-12-06T14:08:57.5309217-07:00",
+    "cliente": "Yossiel",
+    "telefono": "1234567890",
+    "items": [
+      {
+        "productoId": 1,
+        "nombre": "Balatas delanteras cerámicas",
+        "cantidad": 1,
+        "precioUnitario": 689
+      },
+      {
+        "productoId": 2,
+        "nombre": "Disco de freno ventilado",
+        "cantidad": 1,
+        "precioUnitario": 845.5
+      }
+    ],
+    "total": 1534.5
+  }
+]

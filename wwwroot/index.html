@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refacciones El Pistón</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a href="index.html" class="logo">🔧 Refacciones <strong>El Pistón</strong></a>
+      <nav>
+        <a href="index.html" class="activo">Tienda</a>
+        <a href="admin.html">Administración</a>
+        <button id="btnCarrito" class="btn-carrito">🛒 Carrito <span id="contadorCarrito">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="contenedor">
+      <h1>Refacciones para tu auto, al mejor precio</h1>
+      <p>Frenos, filtros, suspensión, encendido y más. Busca por pieza, marca o modelo de tu vehículo.</p>
+      <div class="buscador">
+        <input type="search" id="buscar" placeholder="Ej. balatas Versa, NGK, Corolla...">
+      </div>
+    </div>
+  </section>
+
+  <main class="contenedor">
+    <div id="categorias" class="categorias"></div>
+    <p id="resumen" class="resumen"></p>
+    <div id="productos" class="grid-productos"></div>
+  </main>
+
+  <!-- Panel del carrito -->
+  <aside id="panelCarrito" class="panel-carrito" aria-hidden="true">
+    <div class="panel-header">
+      <h2>Tu carrito</h2>
+      <button id="cerrarCarrito" class="btn-icono" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="itemsCarrito" class="items-carrito"></div>
+    <div class="panel-footer">
+      <p class="total">Total: <span id="totalCarrito">$0.00</span></p>
+      <form id="formPedido">
+        <input type="text" id="cliente" placeholder="Tu nombre" required>
+        <input type="tel" id="telefono" placeholder="Teléfono (opcional)">
+        <button type="submit" class="btn btn-primario">Realizar pedido</button>
+      </form>
+    </div>
+  </aside>
+  <div id="fondo" class="fondo"></div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer class="pie">
+    <div class="contenedor">© 2026 Refacciones El Pistón · Proyecto de prueba</div>
+  </footer>
+
+  <script src="js/comun.js"></script>
+  <script src="js/tienda.js"></script>
+</body>
+</html>

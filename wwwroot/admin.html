@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración · Refacciones El Pistón</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="contenedor topbar-inner">
+      <a href="index.html" class="logo">🔧 Refacciones <strong>El Pistón</strong></a>
+      <nav>
+        <a href="index.html">Tienda</a>
+        <a href="admin.html" class="activo">Administración</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor admin">
+    <section class="tarjeta">
+      <h2 id="tituloForm">Agregar producto</h2>
+      <form id="formProducto" class="form-producto">
+        <input type="hidden" id="prodId">
+        <label>Nombre <input type="text" id="prodNombre" required></label>
+        <label>Categoría <input type="text" id="prodCategoria" list="listaCategorias" required></label>
+        <datalist id="listaCategorias"></datalist>
+        <label>Marca <input type="text" id="prodMarca"></label>
+        <label>Compatibilidad <input type="text" id="prodCompat"></label>
+        <label>Precio (MXN) <input type="number" id="prodPrecio" min="0" step="0.01" required></label>
+        <label>Stock <input type="number" id="prodStock" min="0" step="1" required></label>
+        <label>Ícono (emoji) <input type="text" id="prodImagen" maxlength="4"></label>
+        <label class="ancho">Descripción <textarea id="prodDescripcion" rows="2"></textarea></label>
+        <div class="acciones ancho">
+          <button type="submit" class="btn btn-primario">Guardar</button>
+          <button type="button" id="btnCancelar" class="btn">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Inventario</h2>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <thead>
+            <tr><th>ID</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Precio</th><th>Stock</th><th></th></tr>
+          </thead>
+          <tbody id="tablaProductos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Pedidos recibidos</h2>
+      <div id="listaPedidos"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/comun.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
