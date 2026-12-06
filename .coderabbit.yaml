@@ -1,0 +1,38 @@
+# Configuración de CodeRabbit para Refacciones Don Hermes (va en la raíz del repo)
+language: "es-MX"
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: true
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "main"
+
+  path_instructions:
+    - path: "Program.cs"
+      instructions: |
+        Minimal API: los endpoints viven aquí. Los datos solo se leen y escriben con JsonStore<T>.
+        Para abortar una escritura se lanza una excepción dentro de ModificarAsync. Los precios de
+        un pedido deben salir del servidor, nunca del cliente. Revisa validaciones de stock y de entrada.
+    - path: "Data/*.json"
+      instructions: |
+        JSON en camelCase. Los IDs deben ser únicos y seguir max(id) + 1. Si se agregó un campo
+        al modelo, todos los registros existentes deben tenerlo.
+    - path: "Models/**"
+      instructions: |
+        Los modelos y records de entrada viven en Models/Producto.cs. Verifica que los cambios
+        coincidan con los JSON de Data/ y con lo que usa el frontend.
+    - path: "wwwroot/**/*.js"
+      instructions: |
+        JavaScript sin frameworks. Todo texto que venga de datos y se meta en HTML con template
+        strings debe pasar por escapar(); márcalo como error de seguridad si no. Las llamadas al
+        servidor usan api() de comun.js.
+    - path: "wwwroot/**/*.html"
+      instructions: |
+        comun.js debe cargarse antes del script de la página. Textos visibles en español.
+    - path: "{bin,obj,.claude}/**"
+      instructions: |
+        Estas carpetas no deben cambiar en un PR. Marca cualquier cambio aquí como error.
