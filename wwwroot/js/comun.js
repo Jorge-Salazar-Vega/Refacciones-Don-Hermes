@@ -33,3 +33,49 @@ function mostrarToast(mensaje, tipo = "ok") {
   clearTimeout(temporizadorToast);
   temporizadorToast = setTimeout(() => (toast.className = "toast"), 3000);
 }
+
+// Menú lateral compartido: se activa con el botón #btnMenu de cada página.
+(function iniciarMenuLateral() {
+  const boton = document.getElementById("btnMenu");
+  if (!boton) return;
+
+  const ruta = location.pathname;
+  const enlaces = [
+    { href: "/", texto: "Tienda", actual: ruta === "/" || ruta.endsWith("/index.html") },
+    { href: "/admin.html", texto: "Administración", actual: ruta.endsWith("/admin.html") },
+  ];
+
+  const menu = document.createElement("aside");
+  menu.id = "menuLateral";
+  menu.className = "menu-lateral";
+  menu.setAttribute("aria-hidden", "true");
+  menu.innerHTML = `
+    <nav class="menu-enlaces">
+      ${enlaces
+        .map((e) => `<a href="${e.href}"${e.actual ? ' class="activo" aria-current="page"' : ""}>${escapar(e.texto)}</a>`)
+        .join("")}
+    </nav>
+    <div class="menu-opciones"></div>`;
+  document.body.appendChild(menu);
+
+  function abrirMenu(abrir) {
+    // El panel empieza debajo de la barra superior para que el botón ☰ siga visible.
+    const barra = boton.closest("header");
+    if (abrir && barra) menu.style.top = `${barra.getBoundingClientRect().bottom}px`;
+    menu.classList.toggle("abierto", abrir);
+    menu.setAttribute("aria-hidden", String(!abrir));
+    boton.setAttribute("aria-expanded", String(abrir));
+  }
+
+  boton.addEventListener("click", () => abrirMenu(!menu.classList.contains("abierto")));
+
+  // Cerrar al hacer clic fuera del panel o al presionar Escape.
+  document.addEventListener("click", (ev) => {
+    if (menu.classList.contains("abierto") && !menu.contains(ev.target) && !boton.contains(ev.target)) {
+      abrirMenu(false);
+    }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") abrirMenu(false);
+  });
+})();
