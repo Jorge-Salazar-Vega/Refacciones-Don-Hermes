@@ -27,6 +27,8 @@
   --toast-error: #d62828;
   --interruptor-apagado: #cbd5e1;
   --interruptor-perilla: #fff;
+  --fuente-titulos: "Oswald", "Arial Narrow", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fuente-texto: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --radio: 10px;
   --sombra: 0 2px 10px rgba(0, 0, 0, 0.07);
   --sombra-hover: 0 6px 18px rgba(0, 0, 0, 0.1);
@@ -70,7 +72,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--fuente-texto);
   background: var(--fondo);
   color: var(--texto);
   line-height: 1.5;
@@ -78,6 +80,16 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+/* ---------- Tipografía ---------- */
+/* Los controles de formulario no heredan la fuente por defecto */
+button, input, textarea, select { font-family: var(--fuente-texto); }
+h1, h2, h3, .logo, .menu-lateral .menu-enlaces a { font-family: var(--fuente-titulos); }
+/* Precios en Inter con cifras de ancho fijo para que queden alineados */
+.precio, .precio-celda, .total, .pedido-total, .item-info small {
+  font-family: var(--fuente-texto); font-variant-numeric: tabular-nums;
+}
+.toast { font-family: var(--fuente-texto); }
 
 main { flex: 1; }
 
