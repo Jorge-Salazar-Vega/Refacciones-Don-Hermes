@@ -13,6 +13,7 @@ async function cargarInventario() {
         <td>${escapar(p.imagen)} ${escapar(p.nombre)}</td>
         <td>${escapar(p.categoria)}</td>
         <td>${escapar(p.marca)}</td>
+        <td>${escapar((p.etiquetas ?? []).join(", "))}</td>
         <td class="precio-celda">${dinero(p.precio)}</td>
         <td class="${p.stock <= 0 ? "agotado" : p.stock < 5 ? "bajo" : ""}">${p.stock}</td>
         <td class="acciones-fila">
@@ -65,6 +66,7 @@ function editar(id) {
   $("prodStock").value = p.stock;
   $("prodImagen").value = p.imagen;
   $("prodDescripcion").value = p.descripcion;
+  $("prodEtiquetas").value = (p.etiquetas ?? []).join(", ");
   $("tituloForm").textContent = `Editar producto #${p.id}`;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -81,6 +83,8 @@ async function guardar(e) {
     stock: Number($("prodStock").value),
     imagen: $("prodImagen").value.trim(),
     descripcion: $("prodDescripcion").value.trim(),
+    // El servidor normaliza (minúsculas, sin repetidas); aquí solo se separa por comas.
+    etiquetas: $("prodEtiquetas").value.split(",").map((e) => e.trim()).filter(Boolean),
   };
   try {
     if (id) await api(`/api/productos/${id}`, { method: "PUT", body: JSON.stringify(datos) });

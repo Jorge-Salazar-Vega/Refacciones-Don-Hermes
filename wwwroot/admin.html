@@ -42,6 +42,7 @@
         <label>Precio (MXN) <input type="number" id="prodPrecio" min="0" step="0.01" required></label>
         <label>Stock <input type="number" id="prodStock" min="0" step="1" required></label>
         <label>Ícono (emoji) <input type="text" id="prodImagen" maxlength="4"></label>
+        <label>Etiquetas <input type="text" id="prodEtiquetas" placeholder="Separadas por comas: frenos, toyota"></label>
         <label class="ancho">Descripción <textarea id="prodDescripcion" rows="2"></textarea></label>
         <div class="acciones ancho">
           <button type="submit" class="btn btn-primario">Guardar</button>
@@ -55,7 +56,7 @@
       <div class="tabla-wrap">
         <table class="tabla">
           <thead>
-            <tr><th>ID</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Precio</th><th>Stock</th><th></th></tr>
+            <tr><th>ID</th><th>Producto</th><th>Categoría</th><th>Marca</th><th>Etiquetas</th><th>Precio</th><th>Stock</th><th></th></tr>
           </thead>
           <tbody id="tablaProductos"></tbody>
         </table>

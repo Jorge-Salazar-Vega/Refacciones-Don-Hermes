@@ -11,6 +11,7 @@ public class Producto
     public int Stock { get; set; }
     public string Descripcion { get; set; } = "";
     public string Imagen { get; set; } = "";
+    public List<string> Etiquetas { get; set; } = new();
 }
 
 public class Pedido

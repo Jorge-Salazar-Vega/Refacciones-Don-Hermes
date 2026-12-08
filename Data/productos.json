@@ -8,7 +8,8 @@
     "precio": 689,
     "stock": 23,
     "descripcion": "Juego de 4 balatas cerámicas de bajo ruido y bajo polvo.",
-    "imagen": "\uD83D\uDED1"
+    "imagen": "\uD83D\uDED1",
+    "etiquetas": ["frenos", "balatas", "nissan"]
   },
   {
     "id": 2,
@@ -19,7 +20,8 @@
     "precio": 845.5,
     "stock": 11,
     "descripcion": "Disco ventilado delantero, pieza individual.",
-    "imagen": "\uD83D\uDCBF"
+    "imagen": "\uD83D\uDCBF",
+    "etiquetas": ["frenos", "discos", "chevrolet"]
   },
   {
     "id": 3,
@@ -30,7 +32,8 @@
     "precio": 139.0,
     "stock": 60,
     "descripcion": "Filtro de aceite de alta eficiencia para motores 2.0L.",
-    "imagen": "\uD83D\uDEE2️"
+    "imagen": "\uD83D\uDEE2️",
+    "etiquetas": ["filtros", "aceite", "volkswagen"]
   },
   {
     "id": 4,
@@ -41,7 +44,8 @@
     "precio": 219.0,
     "stock": 35,
     "descripcion": "Filtro de aire de papel plisado, mayor flujo de aire.",
-    "imagen": "\uD83C\uDF2C️"
+    "imagen": "\uD83C\uDF2C️",
+    "etiquetas": ["filtros", "aire", "toyota"]
   },
   {
     "id": 5,
@@ -52,7 +56,8 @@
     "precio": 980.0,
     "stock": 18,
     "descripcion": "Bujías de iridio de larga duración, hasta 100,000 km.",
-    "imagen": "⚡"
+    "imagen": "⚡",
+    "etiquetas": ["encendido", "bujías", "honda"]
   },
   {
     "id": 6,
@@ -63,7 +68,8 @@
     "precio": 1150.0,
     "stock": 7,
     "descripcion": "Bobina de encendido tipo lápiz, garantía de 1 año.",
-    "imagen": "\uD83D\uDD0C"
+    "imagen": "\uD83D\uDD0C",
+    "etiquetas": ["encendido", "bobinas", "ford"]
   },
   {
     "id": 7,
@@ -74,7 +80,8 @@
     "precio": 1299.0,
     "stock": 10,
     "descripcion": "Amortiguador de gas OESpectrum, pieza individual.",
-    "imagen": "\uD83D\uDD29"
+    "imagen": "\uD83D\uDD29",
+    "etiquetas": ["suspensión", "amortiguadores", "nissan"]
   },
   {
     "id": 8,
@@ -85,7 +92,8 @@
     "precio": 2450.0,
     "stock": 9,
     "descripcion": "Batería libre de mantenimiento, 600 amperes de arranque en frío.",
-    "imagen": "\uD83D\uDD0B"
+    "imagen": "\uD83D\uDD0B",
+    "etiquetas": ["eléctrico", "baterías"]
   },
   {
     "id": 9,
@@ -96,7 +104,8 @@
     "precio": 799.0,
     "stock": 40,
     "descripcion": "Aceite 100% sintético para motores a gasolina.",
-    "imagen": "\uD83E\uDDF4"
+    "imagen": "\uD83E\uDDF4",
+    "etiquetas": ["lubricantes", "aceite", "sintético"]
   },
   {
     "id": 10,
@@ -107,7 +116,8 @@
     "precio": 549.0,
     "stock": 15,
     "descripcion": "Banda de tiempo reforzada con fibra de vidrio.",
-    "imagen": "⚙️"
+    "imagen": "⚙️",
+    "etiquetas": ["motor", "bandas", "chevrolet"]
   },
   {
     "id": 11,
@@ -118,7 +128,8 @@
     "precio": 875.0,
     "stock": 0,
     "descripcion": "Bomba de agua con empaque incluido.",
-    "imagen": "\uD83D\uDCA7"
+    "imagen": "\uD83D\uDCA7",
+    "etiquetas": ["motor", "enfriamiento", "volkswagen"]
   },
   {
     "id": 12,
@@ -129,7 +140,8 @@
     "precio": 1890.0,
     "stock": 4,
     "descripcion": "Faro de reemplazo tipo original, sin foco.",
-    "imagen": "\uD83D\uDCA1"
+    "imagen": "\uD83D\uDCA1",
+    "etiquetas": ["iluminación", "faros", "nissan"]
   },
   {
     "id": 13,
@@ -140,6 +152,7 @@
     "precio": 50000,
     "stock": 23,
     "descripcion": "medio desubicado ese wey no? balatas pa un pointer",
-    "imagen": "\uD83E\uDD40"
+    "imagen": "\uD83E\uDD40",
+    "etiquetas": ["frenos", "balatas", "volkswagen"]
   }
 ]
