@@ -1,5 +1,5 @@
 # Configuración de CodeRabbit para Refacciones Don Hermes (va en la raíz del repo)
-language: "es-MX"
+language: "es"
 
 reviews:
   profile: "chill"
