@@ -45,6 +45,7 @@ productos.MapPost("/", async (Producto nuevo, JsonStore<Producto> db) =>
 {
     var error = Validar(nuevo);
     if (error is not null) return Results.BadRequest(new { error });
+    nuevo.Etiquetas = NormalizarEtiquetas(nuevo.Etiquetas);
 
     var creado = await db.ModificarAsync(lista =>
     {
@@ -59,6 +60,7 @@ productos.MapPut("/{id:int}", async (int id, Producto datos, JsonStore<Producto>
 {
     var error = Validar(datos);
     if (error is not null) return Results.BadRequest(new { error });
+    datos.Etiquetas = NormalizarEtiquetas(datos.Etiquetas);
 
     var actualizado = await db.ModificarAsync(lista =>
     {
@@ -150,3 +152,12 @@ static string? Validar(Producto p)
     if (p.Stock < 0) return "El stock no puede ser negativo.";
     return null;
 }
+
+// Etiquetas en minúsculas, sin espacios sobrantes, sin vacías ni repetidas.
+// Si no vienen (o vienen en null), se guarda una lista vacía.
+static List<string> NormalizarEtiquetas(List<string>? etiquetas) =>
+    (etiquetas ?? new List<string>())
+        .Where(e => !string.IsNullOrWhiteSpace(e))
+        .Select(e => e.Trim().ToLowerInvariant())
+        .Distinct()
+        .ToList();
