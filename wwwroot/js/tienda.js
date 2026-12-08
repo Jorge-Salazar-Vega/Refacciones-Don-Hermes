@@ -4,6 +4,10 @@ const estado = {
   productos: [],
   categoria: "",
   buscar: "",
+  modo: "nombre", // "nombre" o "etiquetas"
+  etiquetas: [], // todas las etiquetas existentes, ordenadas y sin duplicados
+  seleccionadas: [], // etiquetas elegidas en modo Etiquetas
+  filtroEtiquetas: "", // texto de la barra en modo Etiquetas (filtra los chips)
   carrito: JSON.parse(localStorage.getItem("carrito") || "[]"), // [{ id, cantidad }]
 };
 
@@ -19,22 +23,94 @@ async function cargarCategorias() {
 
 async function cargarProductos() {
   const params = new URLSearchParams();
-  if (estado.buscar) params.set("buscar", estado.buscar);
+  // En modo Etiquetas el texto de la barra solo filtra los chips, no los productos
+  if (estado.modo === "nombre" && estado.buscar) params.set("buscar", estado.buscar);
   if (estado.categoria) params.set("categoria", estado.categoria);
   estado.productos = await api(`/api/productos?${params}`);
   pintarProductos();
 }
 
+// ---------- Etiquetas ----------
+async function cargarEtiquetas() {
+  const todos = await api("/api/productos");
+  const unicas = new Set(todos.flatMap((p) => p.etiquetas ?? []));
+  estado.etiquetas = [...unicas].sort((a, b) => a.localeCompare(b, "es"));
+  pintarEtiquetas();
+}
+
+function pintarEtiquetas() {
+  const filtro = estado.filtroEtiquetas.toLowerCase();
+  // Las seleccionadas se muestran siempre, aunque no coincidan con el texto
+  const visibles = estado.etiquetas.filter(
+    (e) => estado.seleccionadas.includes(e) || e.toLowerCase().includes(filtro)
+  );
+  $("chipsEtiquetas").innerHTML = visibles.length
+    ? visibles
+        .map((e) => {
+          const activa = estado.seleccionadas.includes(e);
+          // El atributo guarda el índice (escapar() no escapa comillas dentro de atributos)
+          return `<button type="button" class="chip-etiqueta ${activa ? "activo" : ""}" data-etiqueta="${estado.etiquetas.indexOf(e)}" aria-pressed="${activa}">${escapar(e)}</button>`;
+        })
+        .join("")
+    : `<span class="sin-etiquetas">Ninguna etiqueta coincide.</span>`;
+  $("limpiarEtiquetas").hidden = estado.seleccionadas.length === 0;
+}
+
+function alternarEtiqueta(boton) {
+  const etiqueta = estado.etiquetas[Number(boton.dataset.etiqueta)];
+  const activa = !estado.seleccionadas.includes(etiqueta);
+  estado.seleccionadas = activa
+    ? [...estado.seleccionadas, etiqueta]
+    : estado.seleccionadas.filter((e) => e !== etiqueta);
+  // Se actualiza el botón en su lugar para no perder el foco del teclado
+  boton.classList.toggle("activo", activa);
+  boton.setAttribute("aria-pressed", String(activa));
+  $("limpiarEtiquetas").hidden = estado.seleccionadas.length === 0;
+  pintarProductos();
+}
+
+function cambiarModo(modo) {
+  if (modo === estado.modo) return;
+  // Aplica de inmediato una búsqueda por nombre pendiente antes de cambiar el texto de la barra
+  if (estado.modo === "nombre") {
+    clearTimeout(temporizadorBusqueda);
+    estado.buscar = $("buscar").value.trim();
+  }
+  estado.modo = modo;
+  document.querySelectorAll("[data-modo]").forEach((b) => {
+    const activo = b.dataset.modo === modo;
+    b.classList.toggle("activo", activo);
+    b.setAttribute("aria-pressed", String(activo));
+  });
+  const enEtiquetas = modo === "etiquetas";
+  $("panelEtiquetas").hidden = !enEtiquetas;
+  // Cada modo conserva su propio texto en la barra
+  $("buscar").value = enEtiquetas ? estado.filtroEtiquetas : estado.buscar;
+  $("buscar").placeholder = enEtiquetas ? "Filtrar etiquetas, ej. frenos" : "Ej. balatas Versa, NGK, Corolla...";
+  if (enEtiquetas) pintarEtiquetas();
+  cargarProductos().catch((err) => mostrarToast(err.message, "error"));
+}
+
 function pintarProductos() {
   const cont = $("productos");
-  $("resumen").textContent = `${estado.productos.length} producto(s) encontrado(s)`;
+  const porEtiquetas = estado.modo === "etiquetas" && estado.seleccionadas.length > 0;
+  // Solo productos que tengan TODAS las etiquetas seleccionadas
+  const lista = porEtiquetas
+    ? estado.productos.filter((p) => estado.seleccionadas.every((e) => (p.etiquetas ?? []).includes(e)))
+    : estado.productos;
 
-  if (estado.productos.length === 0) {
-    cont.innerHTML = `<p class="vacio">No encontramos refacciones con ese criterio.</p>`;
+  $("resumen").textContent = porEtiquetas
+    ? `${lista.length} coincidencia(s) con ${estado.seleccionadas.length} etiqueta(s) activa(s): ${estado.seleccionadas.join(", ")}`
+    : `${lista.length} producto(s) encontrado(s)`;
+
+  if (lista.length === 0) {
+    cont.innerHTML = porEtiquetas
+      ? `<p class="vacio">Ninguna refacción tiene todas esas etiquetas</p>`
+      : `<p class="vacio">No encontramos refacciones con ese criterio.</p>`;
     return;
   }
 
-  cont.innerHTML = estado.productos
+  cont.innerHTML = lista
     .map((p) => {
       const agotado = p.stock <= 0;
       return `
@@ -150,6 +226,11 @@ async function realizarPedido(e) {
 let temporizadorBusqueda;
 $("buscar").addEventListener("input", (e) => {
   clearTimeout(temporizadorBusqueda);
+  if (estado.modo === "etiquetas") {
+    estado.filtroEtiquetas = e.target.value.trim();
+    pintarEtiquetas();
+    return;
+  }
   temporizadorBusqueda = setTimeout(() => {
     estado.buscar = e.target.value.trim();
     cargarProductos();
@@ -163,6 +244,22 @@ $("categorias").addEventListener("click", (e) => {
   document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("activo", c === boton));
   cargarProductos();
 });
+
+$("chipsEtiquetas").addEventListener("click", (e) => {
+  const boton = e.target.closest("[data-etiqueta]");
+  if (boton) alternarEtiqueta(boton);
+});
+
+$("limpiarEtiquetas").addEventListener("click", () => {
+  estado.seleccionadas = [];
+  pintarEtiquetas();
+  pintarProductos();
+  $("buscar").focus(); // el botón Limpiar se oculta, se devuelve el foco a la barra
+});
+
+document.querySelectorAll("[data-modo]").forEach((b) =>
+  b.addEventListener("click", () => cambiarModo(b.dataset.modo))
+);
 
 $("productos").addEventListener("click", (e) => {
   const boton = e.target.closest("[data-agregar]");
@@ -193,4 +290,5 @@ $("formPedido").addEventListener("submit", realizarPedido);
 // ---------- Inicio ----------
 pintarCarrito();
 cargarCategorias().catch((err) => mostrarToast(err.message, "error"));
+cargarEtiquetas().catch((err) => mostrarToast(err.message, "error"));
 cargarProductos().catch((err) => mostrarToast(err.message, "error"));

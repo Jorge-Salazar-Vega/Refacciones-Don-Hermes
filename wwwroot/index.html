@@ -37,7 +37,16 @@
       <h1>Refacciones para tu auto, al mejor precio</h1>
       <p>Frenos, filtros, suspensión, encendido y más. Busca por pieza, marca o modelo de tu vehículo.</p>
       <div class="buscador">
-        <input type="search" id="buscar" placeholder="Ej. balatas Versa, NGK, Corolla...">
+        <div class="modo-busqueda" role="group" aria-label="Buscar por">
+          <button type="button" class="modo activo" data-modo="nombre" aria-pressed="true">Nombre</button>
+          <button type="button" class="modo" data-modo="etiquetas" aria-pressed="false">Etiquetas</button>
+        </div>
+        <input type="search" id="buscar" placeholder="Ej. balatas Versa, NGK, Corolla..." aria-label="Buscar refacciones">
+        <!-- Chips de etiquetas: solo visibles en modo Etiquetas -->
+        <div id="panelEtiquetas" class="panel-etiquetas" hidden>
+          <div id="chipsEtiquetas" class="chips-etiquetas" role="group" aria-label="Etiquetas"></div>
+          <button type="button" id="limpiarEtiquetas" class="btn-limpiar" hidden>Limpiar</button>
+        </div>
       </div>
     </div>
   </section>

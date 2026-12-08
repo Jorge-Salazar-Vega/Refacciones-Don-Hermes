@@ -161,6 +161,29 @@ nav a:hover, nav a.activo { color: var(--barra-texto); }
   background: var(--superficie); color: var(--texto);
 }
 
+/* Selector de modo (Nombre / Etiquetas) y chips de etiquetas sobre el hero oscuro */
+.modo-busqueda { display: flex; gap: 6px; margin-bottom: 10px; }
+.modo, .chip-etiqueta, .btn-limpiar {
+  border: 1px solid var(--barra-borde); background: transparent; color: var(--barra-texto);
+  padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+}
+.modo:hover, .chip-etiqueta:hover, .btn-limpiar:hover { border-color: var(--acento); }
+.modo.activo, .chip-etiqueta.activo { background: var(--acento); border-color: var(--acento); color: var(--barra); font-weight: 600; }
+.modo:focus-visible, .chip-etiqueta:focus-visible, .btn-limpiar:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.panel-etiquetas { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; max-width: 760px; }
+.panel-etiquetas[hidden], .btn-limpiar[hidden] { display: none; }
+.chips-etiquetas {
+  display: flex; flex-wrap: wrap; gap: 8px; flex: 1;
+  max-height: 168px; overflow-y: auto; padding: 2px; /* espacio para el contorno de foco */
+}
+.chip-etiqueta { padding: 4px 12px; font-size: 0.85rem; }
+.btn-limpiar { flex-shrink: 0; font-weight: 600; }
+.sin-etiquetas { color: var(--barra-enlace); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .panel-etiquetas { flex-direction: column; }
+  .chips-etiquetas { max-height: 140px; }
+}
+
 /* ---------- Categorías ---------- */
 .categorias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .chip {
