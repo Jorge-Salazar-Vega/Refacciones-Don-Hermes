@@ -21,12 +21,19 @@ async function cargarCategorias() {
     .join("");
 }
 
+// Cada carga recibe un número; solo la más reciente puede pintar el catálogo.
+// Así una respuesta lenta de un modo anterior no sobrescribe la del modo actual.
+let ultimaCargaProductos = 0;
+
 async function cargarProductos() {
+  const solicitud = ++ultimaCargaProductos;
   const params = new URLSearchParams();
   // En modo Etiquetas el texto de la barra solo filtra los chips, no los productos
   if (estado.modo === "nombre" && estado.buscar) params.set("buscar", estado.buscar);
   if (estado.categoria) params.set("categoria", estado.categoria);
-  estado.productos = await api(`/api/productos?${params}`);
+  const productos = await api(`/api/productos?${params}`);
+  if (solicitud !== ultimaCargaProductos) return; // respuesta obsoleta
+  estado.productos = productos;
   pintarProductos();
 }
 
