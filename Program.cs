@@ -154,9 +154,13 @@ static string? Validar(Producto p)
 }
 
 // Etiquetas en minúsculas, sin espacios sobrantes, sin vacías ni repetidas.
+// La coma es el separador de etiquetas (así se editan en la administración),
+// por eso una etiqueta nunca la contiene: "motor, gasolina" se guarda como dos.
 // Si no vienen (o vienen en null), se guarda una lista vacía.
 static List<string> NormalizarEtiquetas(List<string>? etiquetas) =>
     (etiquetas ?? new List<string>())
+        .Where(e => e is not null)
+        .SelectMany(e => e.Split(','))
         .Where(e => !string.IsNullOrWhiteSpace(e))
         .Select(e => e.Trim().ToLowerInvariant())
         .Distinct()
