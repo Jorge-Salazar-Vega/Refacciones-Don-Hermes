@@ -13,7 +13,7 @@ async function cargarInventario() {
         <td>${escapar(p.imagen)} ${escapar(p.nombre)}</td>
         <td>${escapar(p.categoria)}</td>
         <td>${escapar(p.marca)}</td>
-        <td>${dinero(p.precio)}</td>
+        <td class="precio-celda">${dinero(p.precio)}</td>
         <td class="${p.stock <= 0 ? "agotado" : p.stock < 5 ? "bajo" : ""}">${p.stock}</td>
         <td class="acciones-fila">
           <button class="btn btn-chico" data-editar="${p.id}">Editar</button>
