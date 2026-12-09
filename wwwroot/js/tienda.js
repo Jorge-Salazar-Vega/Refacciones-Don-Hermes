@@ -79,13 +79,18 @@ function pintarFiltros() {
 
   // Chips de etiquetas activas debajo de la barra
   $("filtrosActivos").hidden = activas.length === 0;
-  $("chipsActivos").innerHTML = activas
+  const chips = $("chipsActivos");
+  // Conserva el foco del teclado en el chip aunque se vuelvan a generar (p. ej. al llegar una búsqueda)
+  const chipEnfocado = chips.contains(document.activeElement) ? document.activeElement.dataset.quitar : undefined;
+  chips.innerHTML = activas
     .map(
       (e) => `<li><button type="button" class="chip-activo" data-quitar="${indiceEtiqueta(e)}">
         ${escapar(e)} <span aria-hidden="true">✕</span><span class="solo-lector">(quitar filtro)</span>
       </button></li>`
     )
     .join("");
+  // Si el chip ya no existe (se quitó la etiqueta), quitarEtiqueta() decide a dónde va el foco
+  if (chipEnfocado !== undefined) chips.querySelector(`[data-quitar="${chipEnfocado}"]`)?.focus();
 
   pintarListaEtiquetas();
 }
