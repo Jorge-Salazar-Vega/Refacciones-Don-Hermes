@@ -37,15 +37,30 @@
       <h1>Refacciones para tu auto, al mejor precio</h1>
       <p>Frenos, filtros, suspensión, encendido y más. Busca por pieza, marca o modelo de tu vehículo.</p>
       <div class="buscador">
-        <div class="modo-busqueda" role="group" aria-label="Buscar por">
-          <button type="button" class="modo activo" data-modo="nombre" aria-pressed="true">Nombre</button>
-          <button type="button" class="modo" data-modo="etiquetas" aria-pressed="false">Etiquetas</button>
+        <div class="buscador-fila">
+          <input type="search" id="buscar" placeholder="Ej. balatas Versa, NGK, Corolla..." aria-label="Buscar refacciones">
+          <!-- Menú desplegable de filtros por etiquetas -->
+          <div id="filtros" class="filtros">
+            <button type="button" id="btnFiltros" class="btn-filtros" aria-expanded="false" aria-controls="panelFiltros">
+              Filtros<span id="contadorFiltros"></span>
+            </button>
+            <div id="panelFiltros" class="panel-filtros" role="dialog" aria-labelledby="tituloFiltros" hidden>
+              <div class="panel-filtros-cab">
+                <h2 id="tituloFiltros">Filtrar por etiquetas</h2>
+                <button type="button" id="cerrarFiltros" class="btn-icono" aria-label="Cerrar filtros">✕</button>
+              </div>
+              <input type="search" id="buscarEtiqueta" class="buscar-etiqueta" placeholder="Buscar etiqueta..." aria-label="Buscar etiqueta" autocomplete="off">
+              <ul id="listaEtiquetas" class="lista-etiquetas" aria-label="Etiquetas"></ul>
+              <div class="panel-filtros-pie">
+                <button type="button" id="aplicarFiltros" class="btn btn-primario">Aplicar</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <input type="search" id="buscar" placeholder="Ej. balatas Versa, NGK, Corolla..." aria-label="Buscar refacciones">
-        <!-- Chips de etiquetas: solo visibles en modo Etiquetas -->
-        <div id="panelEtiquetas" class="panel-etiquetas" hidden>
-          <div id="chipsEtiquetas" class="chips-etiquetas" role="group" aria-label="Etiquetas"></div>
-          <button type="button" id="limpiarEtiquetas" class="btn-limpiar" hidden>Limpiar</button>
+        <!-- Etiquetas activas: cada chip se quita con su ✕ -->
+        <div id="filtrosActivos" class="filtros-activos" hidden>
+          <ul id="chipsActivos" class="chips-activos" aria-label="Filtros activos"></ul>
+          <button type="button" id="limpiarFiltros" class="enlace-limpiar">Limpiar filtros</button>
         </div>
       </div>
     </div>
@@ -53,7 +68,7 @@
 
   <main class="contenedor">
     <div id="categorias" class="categorias"></div>
-    <p id="resumen" class="resumen"></p>
+    <p id="resumen" class="resumen" aria-live="polite"></p>
     <div id="productos" class="grid-productos"></div>
   </main>
 
