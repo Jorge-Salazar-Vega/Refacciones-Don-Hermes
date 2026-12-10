@@ -3,11 +3,10 @@
 const estado = {
   productos: [],
   categoria: "",
-  buscar: "",
-  modo: "nombre", // "nombre" o "etiquetas"
+  buscar: "", // texto de la barra (búsqueda por nombre, la hace el servidor)
   etiquetas: [], // todas las etiquetas existentes, ordenadas y sin duplicados
-  seleccionadas: [], // etiquetas elegidas en modo Etiquetas
-  filtroEtiquetas: "", // texto de la barra en modo Etiquetas (filtra los chips)
+  seleccionadas: [], // etiquetas activas en el menú Filtros
+  buscarEtiqueta: "", // texto del campo "Buscar etiqueta..." dentro del panel
   carrito: JSON.parse(localStorage.getItem("carrito") || "[]"), // [{ id, cantidad }]
 };
 
@@ -22,98 +21,165 @@ async function cargarCategorias() {
 }
 
 // Cada carga recibe un número; solo la más reciente puede pintar el catálogo.
-// Así una respuesta lenta de un modo anterior no sobrescribe la del modo actual.
+// Así una respuesta lenta de una búsqueda anterior no sobrescribe la actual.
 let ultimaCargaProductos = 0;
 
 async function cargarProductos() {
   const solicitud = ++ultimaCargaProductos;
   const params = new URLSearchParams();
-  // En modo Etiquetas el texto de la barra solo filtra los chips, no los productos
-  if (estado.modo === "nombre" && estado.buscar) params.set("buscar", estado.buscar);
+  if (estado.buscar) params.set("buscar", estado.buscar);
   if (estado.categoria) params.set("categoria", estado.categoria);
   const productos = await api(`/api/productos?${params}`);
   if (solicitud !== ultimaCargaProductos) return; // respuesta obsoleta
   estado.productos = productos;
-  pintarProductos();
+  actualizarVista();
 }
 
-// ---------- Etiquetas ----------
+// Repinta todo lo que depende de los productos cargados y de las etiquetas activas.
+function actualizarVista() {
+  pintarProductos();
+  pintarFiltros();
+}
+
+// ---------- Filtros por etiquetas ----------
 async function cargarEtiquetas() {
   const todos = await api("/api/productos");
   const unicas = new Set(todos.flatMap((p) => p.etiquetas ?? []));
   estado.etiquetas = [...unicas].sort((a, b) => a.localeCompare(b, "es"));
-  pintarEtiquetas();
+  pintarFiltros();
 }
 
-function pintarEtiquetas() {
-  const filtro = estado.filtroEtiquetas.toLowerCase();
-  // Las seleccionadas se muestran siempre, aunque no coincidan con el texto
-  const visibles = estado.etiquetas.filter(
-    (e) => estado.seleccionadas.includes(e) || e.toLowerCase().includes(filtro)
-  );
-  $("chipsEtiquetas").innerHTML = visibles.length
+const tieneTodas = (producto, etiquetas) => etiquetas.every((e) => (producto.etiquetas ?? []).includes(e));
+
+// Productos que coinciden con la búsqueda (ya filtrados por el servidor) y tienen TODAS las etiquetas activas
+function productosFiltrados() {
+  return estado.productos.filter((p) => tieneTodas(p, estado.seleccionadas));
+}
+
+// Cuántos productos quedarían al marcar (o mantener marcada) cada etiqueta
+function cantidadesPorEtiqueta() {
+  const visibles = productosFiltrados();
+  const cantidades = new Map();
+  for (const p of visibles) {
+    for (const e of new Set(p.etiquetas ?? [])) cantidades.set(e, (cantidades.get(e) ?? 0) + 1);
+  }
+  return cantidades;
+}
+
+// Los atributos data-* guardan el índice de la etiqueta en estado.etiquetas
+// (escapar() no escapa comillas, así que el texto no va dentro de atributos).
+const indiceEtiqueta = (e) => estado.etiquetas.indexOf(e);
+
+function pintarFiltros() {
+  const activas = estado.seleccionadas;
+
+  // Botón "Filtros (n)"
+  $("contadorFiltros").textContent = activas.length ? ` (${activas.length})` : "";
+  $("btnFiltros").classList.toggle("activo", activas.length > 0);
+
+  // Chips de etiquetas activas debajo de la barra
+  $("filtrosActivos").hidden = activas.length === 0;
+  const chips = $("chipsActivos");
+  // Conserva el foco del teclado en el chip aunque se vuelvan a generar (p. ej. al llegar una búsqueda)
+  const chipEnfocado = chips.contains(document.activeElement) ? document.activeElement.dataset.quitar : undefined;
+  chips.innerHTML = activas
+    .map(
+      (e) => `<li><button type="button" class="chip-activo" data-quitar="${indiceEtiqueta(e)}">
+        ${escapar(e)} <span aria-hidden="true">✕</span><span class="solo-lector">(quitar filtro)</span>
+      </button></li>`
+    )
+    .join("");
+  // Si el chip ya no existe (se quitó la etiqueta), quitarEtiqueta() decide a dónde va el foco
+  if (chipEnfocado !== undefined) chips.querySelector(`[data-quitar="${chipEnfocado}"]`)?.focus();
+
+  pintarListaEtiquetas();
+}
+
+function pintarListaEtiquetas() {
+  const lista = $("listaEtiquetas");
+  // Conserva el foco del teclado aunque la lista se vuelva a generar
+  const enfocada = lista.contains(document.activeElement) ? document.activeElement.dataset.etiqueta : null;
+
+  const filtro = estado.buscarEtiqueta.toLowerCase();
+  const cantidades = cantidadesPorEtiqueta();
+  const visibles = estado.etiquetas
+    .filter((e) => estado.seleccionadas.includes(e) || e.toLowerCase().includes(filtro))
+    // Seleccionadas siempre arriba, aunque no coincidan con la búsqueda; resto en orden alfabético
+    .sort((a, b) => Number(estado.seleccionadas.includes(b)) - Number(estado.seleccionadas.includes(a)));
+
+  lista.innerHTML = visibles.length
     ? visibles
         .map((e) => {
-          const activa = estado.seleccionadas.includes(e);
-          // El atributo guarda el índice (escapar() no escapa comillas dentro de atributos)
-          return `<button type="button" class="chip-etiqueta ${activa ? "activo" : ""}" data-etiqueta="${estado.etiquetas.indexOf(e)}" aria-pressed="${activa}">${escapar(e)}</button>`;
+          const marcada = estado.seleccionadas.includes(e);
+          const cantidad = cantidades.get(e) ?? 0;
+          // Una etiqueta marcada nunca se deshabilita, para poder desmarcarla
+          const deshabilitada = !marcada && cantidad === 0;
+          return `<li>
+            <label class="opcion-etiqueta${deshabilitada ? " deshabilitada" : ""}">
+              <input type="checkbox" data-etiqueta="${indiceEtiqueta(e)}" ${marcada ? "checked" : ""} ${deshabilitada ? "disabled" : ""}>
+              <span class="opcion-nombre">${escapar(e)}</span>
+              <span class="opcion-cantidad">${cantidad}</span>
+            </label>
+          </li>`;
         })
         .join("")
-    : `<span class="sin-etiquetas">Ninguna etiqueta coincide.</span>`;
-  $("limpiarEtiquetas").hidden = estado.seleccionadas.length === 0;
+    : `<li class="sin-etiquetas">Ninguna etiqueta coincide.</li>`;
+
+  if (enfocada !== null && enfocada !== undefined) {
+    const casilla = lista.querySelector(`[data-etiqueta="${enfocada}"]`);
+    if (casilla && !casilla.disabled) casilla.focus();
+    else $("buscarEtiqueta").focus();
+  }
 }
 
-function alternarEtiqueta(boton) {
-  const etiqueta = estado.etiquetas[Number(boton.dataset.etiqueta)];
-  const activa = !estado.seleccionadas.includes(etiqueta);
-  estado.seleccionadas = activa
+function alternarEtiqueta(casilla) {
+  const etiqueta = estado.etiquetas[Number(casilla.dataset.etiqueta)];
+  estado.seleccionadas = casilla.checked
     ? [...estado.seleccionadas, etiqueta]
     : estado.seleccionadas.filter((e) => e !== etiqueta);
-  // Se actualiza el botón en su lugar para no perder el foco del teclado
-  boton.classList.toggle("activo", activa);
-  boton.setAttribute("aria-pressed", String(activa));
-  $("limpiarEtiquetas").hidden = estado.seleccionadas.length === 0;
-  pintarProductos();
+  actualizarVista(); // filtra de inmediato, sin esperar a "Aplicar"
 }
 
-function cambiarModo(modo) {
-  if (modo === estado.modo) return;
-  // Aplica de inmediato una búsqueda por nombre pendiente antes de cambiar el texto de la barra
-  if (estado.modo === "nombre") {
-    clearTimeout(temporizadorBusqueda);
-    estado.buscar = $("buscar").value.trim();
+function quitarEtiqueta(boton) {
+  const etiqueta = estado.etiquetas[Number(boton.dataset.quitar)];
+  // Al desaparecer el chip, el foco pasa al siguiente chip o, si no hay, a "Limpiar filtros"/la barra
+  const posicion = estado.seleccionadas.indexOf(etiqueta);
+  estado.seleccionadas = estado.seleccionadas.filter((e) => e !== etiqueta);
+  actualizarVista();
+  const chips = $("chipsActivos").querySelectorAll("[data-quitar]");
+  (chips[Math.min(posicion, chips.length - 1)] ?? $("buscar")).focus();
+}
+
+function limpiarFiltros() {
+  estado.seleccionadas = [];
+  actualizarVista();
+  $("buscar").focus(); // "Limpiar filtros" se oculta, se devuelve el foco a la barra
+}
+
+function panelFiltrosAbierto() {
+  return !$("panelFiltros").hidden;
+}
+
+function abrirFiltros(abrir, devolverFoco = false) {
+  $("panelFiltros").hidden = !abrir;
+  $("btnFiltros").setAttribute("aria-expanded", String(abrir));
+  document.body.classList.toggle("filtros-abiertos", abrir);
+  if (abrir) {
+    pintarListaEtiquetas();
+    $("buscarEtiqueta").focus();
+  } else if (devolverFoco) {
+    $("btnFiltros").focus();
   }
-  estado.modo = modo;
-  document.querySelectorAll("[data-modo]").forEach((b) => {
-    const activo = b.dataset.modo === modo;
-    b.classList.toggle("activo", activo);
-    b.setAttribute("aria-pressed", String(activo));
-  });
-  const enEtiquetas = modo === "etiquetas";
-  $("panelEtiquetas").hidden = !enEtiquetas;
-  // Cada modo conserva su propio texto en la barra
-  $("buscar").value = enEtiquetas ? estado.filtroEtiquetas : estado.buscar;
-  $("buscar").placeholder = enEtiquetas ? "Filtrar etiquetas, ej. frenos" : "Ej. balatas Versa, NGK, Corolla...";
-  if (enEtiquetas) pintarEtiquetas();
-  cargarProductos().catch((err) => mostrarToast(err.message, "error"));
 }
 
 function pintarProductos() {
   const cont = $("productos");
-  const porEtiquetas = estado.modo === "etiquetas" && estado.seleccionadas.length > 0;
-  // Solo productos que tengan TODAS las etiquetas seleccionadas
-  const lista = porEtiquetas
-    ? estado.productos.filter((p) => estado.seleccionadas.every((e) => (p.etiquetas ?? []).includes(e)))
-    : estado.productos;
+  const lista = productosFiltrados();
 
-  $("resumen").textContent = porEtiquetas
-    ? `${lista.length} coincidencia(s) con ${estado.seleccionadas.length} etiqueta(s) activa(s): ${estado.seleccionadas.join(", ")}`
-    : `${lista.length} producto(s) encontrado(s)`;
+  $("resumen").textContent = `${lista.length} ${lista.length === 1 ? "refacción" : "refacciones"}`;
 
   if (lista.length === 0) {
-    cont.innerHTML = porEtiquetas
-      ? `<p class="vacio">Ninguna refacción tiene todas esas etiquetas</p>`
-      : `<p class="vacio">No encontramos refacciones con ese criterio.</p>`;
+    cont.innerHTML = `<p class="vacio">Ninguna refacción coincide con tu búsqueda y filtros.</p>`;
     return;
   }
 
@@ -233,11 +299,6 @@ async function realizarPedido(e) {
 let temporizadorBusqueda;
 $("buscar").addEventListener("input", (e) => {
   clearTimeout(temporizadorBusqueda);
-  if (estado.modo === "etiquetas") {
-    estado.filtroEtiquetas = e.target.value.trim();
-    pintarEtiquetas();
-    return;
-  }
   temporizadorBusqueda = setTimeout(() => {
     estado.buscar = e.target.value.trim();
     cargarProductos();
@@ -252,21 +313,42 @@ $("categorias").addEventListener("click", (e) => {
   cargarProductos();
 });
 
-$("chipsEtiquetas").addEventListener("click", (e) => {
-  const boton = e.target.closest("[data-etiqueta]");
-  if (boton) alternarEtiqueta(boton);
+// Menú Filtros
+$("btnFiltros").addEventListener("click", () => abrirFiltros(!panelFiltrosAbierto()));
+$("cerrarFiltros").addEventListener("click", () => abrirFiltros(false, true));
+$("aplicarFiltros").addEventListener("click", () => abrirFiltros(false, true));
+
+$("buscarEtiqueta").addEventListener("input", (e) => {
+  estado.buscarEtiqueta = e.target.value.trim();
+  pintarListaEtiquetas();
 });
 
-$("limpiarEtiquetas").addEventListener("click", () => {
-  estado.seleccionadas = [];
-  pintarEtiquetas();
-  pintarProductos();
-  $("buscar").focus(); // el botón Limpiar se oculta, se devuelve el foco a la barra
+$("listaEtiquetas").addEventListener("change", (e) => {
+  if (e.target.matches("[data-etiqueta]")) alternarEtiqueta(e.target);
 });
 
-document.querySelectorAll("[data-modo]").forEach((b) =>
-  b.addEventListener("click", () => cambiarModo(b.dataset.modo))
-);
+$("chipsActivos").addEventListener("click", (e) => {
+  const boton = e.target.closest("[data-quitar]");
+  if (boton) quitarEtiqueta(boton);
+});
+
+$("limpiarFiltros").addEventListener("click", limpiarFiltros);
+
+// Cerrar el panel al hacer clic fuera de él (composedPath sigue siendo válido
+// aunque el elemento pulsado se haya quitado del DOM al repintar).
+document.addEventListener("click", (e) => {
+  if (panelFiltrosAbierto() && !e.composedPath().includes($("filtros"))) abrirFiltros(false);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && panelFiltrosAbierto()) abrirFiltros(false, true);
+});
+
+// Cerrar el panel cuando el foco del teclado (Tab) sale del menú Filtros.
+// Si relatedTarget es null (p. ej. al repintar la lista) no se cierra.
+$("filtros").addEventListener("focusout", (e) => {
+  if (panelFiltrosAbierto() && e.relatedTarget && !$("filtros").contains(e.relatedTarget)) abrirFiltros(false);
+});
 
 $("productos").addEventListener("click", (e) => {
   const boton = e.target.closest("[data-agregar]");
