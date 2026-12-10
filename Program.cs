@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using RefaccionesApp.Data;
 using RefaccionesApp.Models;
 
@@ -93,11 +95,22 @@ app.MapPost("/api/pedidos", async (NuevoPedido solicitud, JsonStore<Producto> db
     if (solicitud.Items is null || solicitud.Items.Count == 0 || solicitud.Items.Any(i => i.Cantidad <= 0))
         return Results.BadRequest(new { error = "El carrito está vacío o tiene cantidades inválidas." });
 
+    var erroresPago = ValidarPago(solicitud.Pago);
+    if (erroresPago.Count > 0)
+        return Results.BadRequest(new { error = "Los datos de pago no son válidos.", errores = erroresPago });
+
+    // A partir de aquí la tarjeta ya es válida. Solo se conservan los últimos 4 dígitos.
+    var numeroTarjeta = SoloDigitos(solicitud.Pago!.NumeroTarjeta);
+    var ultimos4 = numeroTarjeta[^4..];
+    var marca = MarcaTarjeta(numeroTarjeta)!;
+
     List<PedidoItem> items;
+    decimal total;
     try
     {
-        // Descuenta el stock; si algo falla se lanza excepción y el archivo no se modifica.
-        items = await dbProductos.ModificarAsync(lista =>
+        // Valida stock, cobra (simulado) y descuenta el stock. Si algo falla (stock o pago
+        // rechazado) se lanza excepción dentro de ModificarAsync y el archivo no se modifica.
+        (items, total) = await dbProductos.ModificarAsync(lista =>
         {
             var resultado = new List<PedidoItem>();
             foreach (var item in solicitud.Items)
@@ -114,15 +127,35 @@ app.MapPost("/api/pedidos", async (NuevoPedido solicitud, JsonStore<Producto> db
                     PrecioUnitario = p.Precio
                 });
             }
+
+            // El monto a cobrar sale de los precios del servidor y es el mismo que se guarda.
+            var monto = resultado.Sum(i => i.PrecioUnitario * i.Cantidad);
+            var motivoRechazo = SimularCobro(numeroTarjeta, monto);
+            if (motivoRechazo is not null)
+                throw new PagoRechazadoException(motivoRechazo);
+
             foreach (var r in resultado)
                 lista.First(x => x.Id == r.ProductoId).Stock -= r.Cantidad;
-            return resultado;
+            return (resultado, monto);
         });
+    }
+    catch (PagoRechazadoException ex)
+    {
+        return Results.Json(new { error = ex.Message }, statusCode: StatusCodes.Status402PaymentRequired);
     }
     catch (InvalidOperationException ex)
     {
         return Results.BadRequest(new { error = ex.Message });
     }
+
+    var pago = new PagoPedido
+    {
+        Estado = "aprobado",
+        Marca = marca,
+        Ultimos4 = ultimos4,
+        Referencia = "SIM-" + RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", 8),
+        Fecha = DateTimeOffset.Now.ToString("o")
+    };
 
     var pedido = await dbPedidos.ModificarAsync(lista =>
     {
@@ -133,7 +166,8 @@ app.MapPost("/api/pedidos", async (NuevoPedido solicitud, JsonStore<Producto> db
             Cliente = solicitud.Cliente.Trim(),
             Telefono = solicitud.Telefono?.Trim() ?? "",
             Items = items,
-            Total = items.Sum(i => i.PrecioUnitario * i.Cantidad)
+            Total = total,
+            Pago = pago
         };
         lista.Add(p);
         return p;
@@ -165,3 +199,91 @@ static List<string> NormalizarEtiquetas(List<string>? etiquetas) =>
         .Select(e => e.Trim().ToLowerInvariant())
         .Distinct()
         .ToList();
+
+// ---------------- Pago simulado ----------------
+
+// Valida los datos de la tarjeta. Devuelve un mensaje por cada campo inválido (vacío si todo está bien).
+// Los mensajes nunca incluyen el número ni el CVV recibidos.
+static Dictionary<string, string> ValidarPago(NuevoPago? pago)
+{
+    var errores = new Dictionary<string, string>();
+    if (pago is null)
+    {
+        errores["pago"] = "Los datos de pago son obligatorios.";
+        return errores;
+    }
+
+    if (string.IsNullOrWhiteSpace(pago.Titular))
+        errores["titular"] = "El titular de la tarjeta es obligatorio.";
+
+    // Se aceptan espacios y guiones como separadores visuales.
+    var numero = (pago.NumeroTarjeta ?? "").Replace(" ", "").Replace("-", "");
+    if (numero.Length < 13 || numero.Length > 19 || !numero.All(char.IsAsciiDigit))
+        errores["numeroTarjeta"] = "El número de tarjeta debe tener de 13 a 19 dígitos.";
+    else if (!PasaLuhn(numero))
+        errores["numeroTarjeta"] = "El número de tarjeta no es válido.";
+    else if (MarcaTarjeta(numero) is null)
+        errores["numeroTarjeta"] = "Solo se aceptan tarjetas Visa, Mastercard o American Express.";
+
+    var vencimiento = (pago.Vencimiento ?? "").Trim();
+    var partes = Regex.Match(vencimiento, @"^(0[1-9]|1[0-2])/(\d{2})$");
+    if (!partes.Success)
+        errores["vencimiento"] = "El vencimiento debe tener el formato MM/AA.";
+    else
+    {
+        // La tarjeta es válida hasta el último día de su mes de vencimiento.
+        var mes = int.Parse(partes.Groups[1].Value);
+        var anio = 2000 + int.Parse(partes.Groups[2].Value);
+        var hoy = DateTime.Today;
+        if (anio < hoy.Year || (anio == hoy.Year && mes < hoy.Month))
+            errores["vencimiento"] = "La tarjeta está vencida.";
+    }
+
+    var cvv = (pago.Cvv ?? "").Trim();
+    if (cvv.Length is < 3 or > 4 || !cvv.All(char.IsAsciiDigit))
+        errores["cvv"] = "El CVV debe tener 3 o 4 dígitos.";
+
+    return errores;
+}
+
+static string SoloDigitos(string? texto) => new((texto ?? "").Where(char.IsAsciiDigit).ToArray());
+
+// Algoritmo de Luhn (dígito verificador de tarjetas).
+static bool PasaLuhn(string numero)
+{
+    var suma = 0;
+    var duplicar = false;
+    for (var i = numero.Length - 1; i >= 0; i--)
+    {
+        var d = numero[i] - '0';
+        if (duplicar)
+        {
+            d *= 2;
+            if (d > 9) d -= 9;
+        }
+        suma += d;
+        duplicar = !duplicar;
+    }
+    return suma % 10 == 0;
+}
+
+// Marca según el primer dígito; null si no es una marca aceptada.
+static string? MarcaTarjeta(string numero) => numero[0] switch
+{
+    '4' => "Visa",
+    '5' or '2' => "Mastercard",
+    '3' => "American Express",
+    _ => null
+};
+
+// Simula el cobro de "monto" (el total calculado en el servidor).
+// Devuelve el motivo de rechazo, o null si el pago se aprueba.
+static string? SimularCobro(string numero, decimal monto)
+{
+    if (numero.EndsWith("0002")) return "Fondos insuficientes";
+    if (numero.EndsWith("0069")) return "Tarjeta vencida o bloqueada";
+    return null;
+}
+
+/// <summary>Se lanza dentro de ModificarAsync para abortar el pedido sin escribir nada.</summary>
+class PagoRechazadoException(string motivo) : Exception(motivo);
