@@ -226,7 +226,7 @@ static Dictionary<string, string> ValidarPago(NuevoPago? pago)
         errores["numeroTarjeta"] = "Solo se aceptan tarjetas Visa, Mastercard o American Express.";
 
     var vencimiento = (pago.Vencimiento ?? "").Trim();
-    var partes = Regex.Match(vencimiento, @"^(0[1-9]|1[0-2])/(\d{2})$");
+    var partes = Regex.Match(vencimiento, @"^(0[1-9]|1[0-2])/([0-9]{2})$");
     if (!partes.Success)
         errores["vencimiento"] = "El vencimiento debe tener el formato MM/AA.";
     else
@@ -267,14 +267,24 @@ static bool PasaLuhn(string numero)
     return suma % 10 == 0;
 }
 
-// Marca según el primer dígito; null si no es una marca aceptada.
-static string? MarcaTarjeta(string numero) => numero[0] switch
+// Marca según el prefijo (IIN) y la longitud; null si no es una marca aceptada.
+// Visa: 4, con 13, 16 o 19 dígitos. Mastercard: 51-55 o 2221-2720, con 16 dígitos.
+// American Express: 34 o 37, con 15 dígitos. Espera solo dígitos ASCII.
+static string? MarcaTarjeta(string numero)
 {
-    '4' => "Visa",
-    '5' or '2' => "Mastercard",
-    '3' => "American Express",
-    _ => null
-};
+    if (numero.Length is 13 or 16 or 19 && numero[0] == '4')
+        return "Visa";
+    if (numero.Length == 16)
+    {
+        var p2 = int.Parse(numero[..2]);
+        var p4 = int.Parse(numero[..4]);
+        if (p2 is >= 51 and <= 55 || p4 is >= 2221 and <= 2720)
+            return "Mastercard";
+    }
+    if (numero.Length == 15 && (numero.StartsWith("34") || numero.StartsWith("37")))
+        return "American Express";
+    return null;
+}
 
 // Simula el cobro de "monto" (el total calculado en el servidor).
 // Devuelve el motivo de rechazo, o null si el pago se aprueba.
